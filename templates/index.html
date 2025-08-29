@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPredict Pro - AI-Powered Market Forecasts</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #16a085;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gradient-start: #3498db;
+            --gradient-end: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            color: var(--dark);
+            margin-bottom: 2rem;
+        }
+        
+        .card-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--accent), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        
+        .feature h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            color: var(--dark);
+        }
+        
+        .prediction-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--success);
+            margin: 1rem 0;
+        }
+        
+        .confidence {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 20px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .loader-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--secondary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            color: var(--danger);
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .graphic-element {
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .graphic-element i {
+            font-size: 4rem;
+            color: white;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>StockPredict Pro</span>
+            </div>
+            <h1>AI-Powered Stock Price Prediction</h1>
+            <p class="subtitle">Harness the power of machine learning to predict stock market trends</p>
+        </header>
+        
+        <div class="graphic-element">
+            <i class="fas fa-arrow-down"></i>
+            <i class="fas fa-arrow-up" style="margin: 0 2rem;"></i>
+            <i class="fas fa-chart-bar"></i>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-calculator"></i> Prediction Input</h2>
+            
+            <form id="prediction-form">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="date"><i class="fas fa-calendar-alt"></i> Previous Date</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="open"><i class="fas fa-door-open"></i> Open Price</label>
+                        <input type="number" step="any" id="open" name="open" placeholder="Enter opening price" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="high"><i class="fas fa-arrow-up"></i> High Price</label>
+                        <input type="number" step="any" id="high" name="high" placeholder="Enter daily high" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="low"><i class="fas fa-arrow-down"></i> Low Price</label>
+                        <input type="number" step="any" id="low" name="low" placeholder="Enter daily low" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="close"><i class="fas fa-times-circle"></i> Close Price</label>
+                        <input type="number" step="any" id="close" name="close" placeholder="Enter closing price" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="volume"><i class="fas fa-chart-bar"></i> Volume</label>
+                        <input type="number" step="any" id="volume" name="volume" placeholder="Enter trading volume" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="adj_close"><i class="fas fa-adjust"></i> Adjusted Close</label>
+                        <input type="number" step="any" id="adj_close" name="adj_close" placeholder="Enter adjusted close" required>
+                    </div>
+                </div>
+                
+                <button type="submit" id="predict-btn"><i class="fas fa-brain"></i> Predict Next Day Price</button>
+            </form>
+        </div>
+        
+        <div class="loader" id="loader">
+            <div class="loader-spinner"></div>
+            <p>Analyzing data and making prediction...</p>
+        </div>
+        
+        <div class="error-message" id="error-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>There was an error processing your request. Please try again.</p>
+        </div>
+        
+        <div class="result-container" id="result">
+            <h2 class="card-title"><i class="fas fa-poll"></i> Prediction Result</h2>
+            <p>Predicted price for the next trading day:</p>
+            <div class="prediction-value" id="prediction-value">$154.23</div>
+            <p>Based on historical data and market trends</p>
+            <span class="confidence" id="confidence">87% Confidence</span>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-robot"></i>
+                <h3>AI-Powered Analysis</h3>
+                <p>Our algorithm analyzes millions of data points to predict market movements</p>
+            </div>
+            
+            <div class="feature">
+                <i class="fas fa-bolt"></i>
+                <h3>Real-Time Processing</h3>
+                <p>Get predictions in seconds with our high-performance computing infrastructure</p>
+            </div>
+            
+            <div class="feature">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Secure & Private</h3>
+                <p>Your data is encrypted and never shared with third parties</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>StockPredict Pro &copy; 2023 | Disclaimer: Predictions are based on historical data and are not guaranteed</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('prediction-form');
+            const resultContainer = document.getElementById('result');
+            const predictionValue = document.getElementById('prediction-value');
+            const confidenceElement = document.getElementById('confidence');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('error-message');
+            const predictBtn = document.getElementById('predict-btn');
+            
+            // Set yesterday's date as default for the date field
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            const formattedDate = yesterday.toISOString().split('T')[0];
+            document.getElementById('date').value = formattedDate;
+            
+            // Handle form submission
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Hide previous results and errors
+                resultContainer.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Show loader and disable button
+                loader.style.display = 'block';
+                predictBtn.disabled = true;
+                
+                try {
+                    // Create FormData object from the form
+                    const formData = new FormData(form);
+                    
+                    // Send the data to the server using Fetch API
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Prediction failed');
+                    }
+                    
+                    // Display the prediction result
+                    predictionValue.textContent = '$' + data.predicted_next_day_close.toFixed(2);
+                    confidenceElement.textContent = data.confidence + '% Confidence';
+                    
+                    // Show result container
+                    resultContainer.style.display = 'block';
+                    
+                    // Scroll to result
+                    resultContainer.scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    // Show error message
+                    errorMessage.style.display = 'block';
+                    console.error('Error:', error);
+                } finally {
+                    // Hide loader and enable button
+                    loader.style.display = 'none';
+                    predictBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
